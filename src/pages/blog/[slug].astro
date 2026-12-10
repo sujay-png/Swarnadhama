@@ -1,0 +1,136 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import { getWpPosts, type WpBlogPost } from '../../lib/wordpress';
+
+export async function getStaticPaths() {
+  const posts = await getWpPosts(20);
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: WpBlogPost;
+}
+
+const { post } = Astro.props;
+---
+
+<Layout title={`${post.title} — Swarna Dhama`} description={post.excerpt}>
+  <article class="section post-article">
+    <div class="container post-container">
+      <a href="/blog" class="text-link back-link">← Back to Blog</a>
+
+      <header class="post-header">
+        <span class="post-date">{post.dateFormatted}</span>
+        <h1 class="post-title">{post.title}</h1>
+      </header>
+
+      {
+        post.featuredImageUrl && (
+          <div class="post-media">
+            <img src={post.featuredImageUrl} alt={post.featuredImageAlt} loading="eager" />
+          </div>
+        )
+      }
+
+      <div class="post-prose" set:html={post.contentHtml} />
+    </div>
+  </article>
+
+  <CtaBanner />
+</Layout>
+
+<style>
+  .post-article {
+    background-color: var(--bg-page);
+  }
+
+  .post-container {
+    max-width: 780px;
+  }
+
+  .back-link {
+    margin-bottom: 1.75rem;
+  }
+
+  .post-header {
+    margin-bottom: 2rem;
+  }
+
+  .post-date {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.65rem;
+  }
+
+  .post-title {
+    font-size: clamp(2rem, 4vw, 2.85rem);
+    line-height: 1.15;
+  }
+
+  .post-media {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 2.25rem;
+    background-color: var(--bg-surface);
+  }
+
+  .post-media img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .post-prose {
+    font-size: 1.03125rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  .post-prose :global(h2),
+  .post-prose :global(h3) {
+    font-family: var(--font-serif);
+    color: var(--text-primary);
+    margin: 2rem 0 0.75rem;
+    line-height: 1.25;
+  }
+
+  .post-prose :global(h2) {
+    font-size: 1.75rem;
+  }
+
+  .post-prose :global(h3) {
+    font-size: 1.35rem;
+  }
+
+  .post-prose :global(p) {
+    margin-bottom: 1.15rem;
+  }
+
+  .post-prose :global(ul),
+  .post-prose :global(ol) {
+    margin: 0 0 1.25rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .post-prose :global(a) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .post-prose :global(img) {
+    border-radius: var(--radius-md);
+    margin-block: 1.5rem;
+  }
+</style>

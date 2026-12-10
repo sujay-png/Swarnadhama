@@ -1,0 +1,174 @@
+---
+import { getWpHomeProjectsData } from '../../lib/wordpress';
+
+const projectSections = await getWpHomeProjectsData(10);
+---
+
+{
+  projectSections.length > 0 && (
+    <section class="section section-bordered projects-section" id="project-updates">
+      <div class="container">
+        <div class="projects-top">
+          <div>
+            <span class="eyebrow">Project Milestones</span>
+            <h2 class="section-heading">On-site progress at Swarna Dhama</h2>
+          </div>
+          <a href="/gallery" class="text-link">
+            View full gallery →
+          </a>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="Project milestones">
+          {projectSections.map((sec, idx) => (
+            <button
+              type="button"
+              role="tab"
+              class:list={['tab-btn', { active: idx === 0 }]}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-controls={`proj-${sec.id}`}
+              data-tab={sec.id}
+            >
+              {sec.title}
+            </button>
+          ))}
+        </div>
+
+        {projectSections.map((sec, idx) => (
+          <div
+            id={`proj-${sec.id}`}
+            role="tabpanel"
+            class:list={['projects-grid', { active: idx === 0 }]}
+            hidden={idx !== 0}
+          >
+            {sec.images.map((img) => (
+              <figure class="project-card">
+                <img src={img.url} alt={img.alt} loading="lazy" decoding="async" />
+              </figure>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<script>
+  const section = document.getElementById('project-updates');
+  const tabButtons = section?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+  const panels = section?.querySelectorAll<HTMLElement>('[role="tabpanel"]');
+
+  tabButtons?.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = `proj-${btn.dataset.tab}`;
+
+      tabButtons.forEach((b) => {
+        const isCurrent = b === btn;
+        b.classList.toggle('active', isCurrent);
+        b.setAttribute('aria-selected', String(isCurrent));
+      });
+
+      panels?.forEach((panel) => {
+        const show = panel.id === targetId;
+        panel.hidden = !show;
+        panel.classList.toggle('active', show);
+      });
+    });
+  });
+</script>
+
+<style>
+  .projects-section {
+    background-color: var(--bg-surface);
+  }
+
+  .projects-top {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 2rem;
+  }
+
+  .tab-btn {
+    padding: 0.55rem 1.15rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-card);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-transform: capitalize;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .tab-btn.active {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .projects-grid[hidden] {
+    display: none;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .project-card {
+    margin: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background-color: var(--bg-card);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .project-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .project-card img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (min-width: 640px) {
+    .projects-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .projects-top {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .projects-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

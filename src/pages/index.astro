@@ -1,11 +1,60 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import Hero from '../components/home/Hero.astro';
+import WelcomeSection from '../components/home/WelcomeSection.astro';
+import CommunityPillars from '../components/home/CommunityPillars.astro';
+import WellnessShowcase from '../components/home/WellnessShowcase.astro';
+import AmenitiesPreview from '../components/home/AmenitiesPreview.astro';
+import HighlightsGrid from '../components/home/HighlightsGrid.astro';
+import InvestmentSection from '../components/home/InvestmentSection.astro';
+import ProjectUpdates from '../components/home/ProjectUpdates.astro';
+import LocationSection from '../components/home/LocationSection.astro';
+import WatchVideos from '../components/home/WatchVideos.astro';
+import FaqSection from '../components/Faq/FaqSection.astro';
+import ContactSection from '../components/ContactSection.astro';
+import { getWpHomeData } from '../lib/wordpress';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const home = await getWpHomeData(10);
 ---
 
-<Layout>
-	<Welcome />
+<Layout
+  title="Swarna Dhama — Senior-Friendly Retirement Township | Moodabidre"
+  description="Independent, zero-stairs ground-floor 1, 2 & 3 BHK retirement villas at Kesargadde, Moodabidre near Mangaluru. Promoted by Gruhalakshmi Housing Solutions Pvt. Ltd."
+>
+  <Hero kicker={home.heroKicker} description={home.communityLead} />
+  <WelcomeSection
+    title={home.welcomeTitle}
+    subtitle={home.welcomeSubtitle}
+    paragraphs={home.welcomeParagraphs}
+    imageUrl={home.welcomeImageUrl}
+  />
+  <CommunityPillars
+    heading={home.communityHeading}
+    lead={home.communityLead}
+    cards={home.communityCards}
+  />
+  <WellnessShowcase
+    quote={home.wellnessQuote}
+    title={home.wellnessTitle}
+    description={home.wellnessDesc}
+    imageUrl={home.wellnessImageUrl}
+  />
+  <AmenitiesPreview
+    items={home.communityCards}
+    wellnessTitle={home.wellnessTitle}
+    wellnessDesc={home.wellnessDesc}
+    lead={home.communityLead}
+  />
+  <HighlightsGrid heading={home.highlightsHeading} cards={home.highlightsCards} />
+  <InvestmentSection
+    heading={home.investmentHeading}
+    lead={home.investmentLead}
+    cards={home.investmentCards}
+    buyBackTitle={home.buyBackTitle}
+    buyBackDesc={home.buyBackDesc}
+  />
+  <ProjectUpdates />
+  <LocationSection metrics={home.locationMetrics} />
+  <WatchVideos heading={home.videosHeading} embedUrls={home.videoEmbedUrls} />
+  <ContactSection />
 </Layout>

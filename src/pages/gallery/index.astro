@@ -1,0 +1,406 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import { getWpGalleryData } from '../../lib/wordpress';
+
+const gallery = await getWpGalleryData(1041);
+---
+
+<Layout
+  title="Gallery — Swarna Dhama"
+  description="Explore upcoming projects, 3D club house models, 2BHK model homes, and construction milestones at Swarna Dhama, Kesargadde, Moodabidre."
+>
+  <section class="hero">
+    {
+      gallery.heroImageUrl && (
+        <img
+          src={gallery.heroImageUrl}
+          alt={gallery.upcomingSection?.title || gallery.heroTitle}
+          loading="eager"
+          class="hero-bg"
+        />
+      )
+    }
+    <div class="hero-scrim" aria-hidden="true"></div>
+
+    <div class="container hero-inner">
+      <h1 class="hero-display">UPCOMING PROJECT</h1>
+
+      <div class="hero-aside">
+        <p class="hero-kicker">
+          {gallery.upcomingSection?.title || 'Upcoming Club House 3D Model'}
+        </p>
+        <span class="hero-line" aria-hidden="true"></span>
+        <p class="hero-desc">
+          Preview what is coming next at Swarna Dhama—our upcoming Club House 3D model alongside
+          villa models, construction milestones, and community progress.
+        </p>
+      </div>
+
+      <div class="hero-bottom">
+        <a href={gallery.upcomingSection ? `#${gallery.upcomingSection.id}` : '#projects'} class="hero-pill">
+          <span>View Upcoming &amp; All Projects</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+        <span class="scroll-stem" aria-hidden="true"></span>
+      </div>
+    </div>
+  </section>
+
+  {
+    gallery.upcomingSection && (
+      <section class="section section-bordered upcoming-band" id={gallery.upcomingSection.id}>
+        <div class="container">
+          <div class="project-header">
+            <span class="project-badge">Upcoming Project</span>
+            <h2 class="section-heading">{gallery.upcomingSection.title}</h2>
+          </div>
+
+          <div class="gallery-grid" data-gallery-grid>
+            {gallery.upcomingSection.images.map((img) => (
+              <button
+                type="button"
+                class="gallery-card"
+                data-src={img.url}
+                data-alt={img.alt}
+                aria-label={`View ${img.alt}`}
+              >
+                <img src={img.url} alt={img.alt} loading="lazy" decoding="async" />
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <div id="projects">
+    {
+      gallery.sections.map((section, idx) => (
+        <section
+          class:list={['section', 'section-bordered', 'project-band', { alt: idx % 2 === 1 }]}
+          id={section.id}
+        >
+          <div class="container">
+            <div class="project-header">
+              <span class="project-num">0{idx + 1}</span>
+              <h2 class="section-heading">{section.title}</h2>
+            </div>
+
+            <div class="gallery-grid" data-gallery-grid>
+              {section.images.map((img) => (
+                <button
+                  type="button"
+                  class="gallery-card"
+                  data-src={img.url}
+                  data-alt={img.alt}
+                  aria-label={`View ${img.alt}`}
+                >
+                  <img src={img.url} alt={img.alt} loading="lazy" decoding="async" />
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <dialog class="lightbox" id="gallery-lightbox" aria-label="Image preview">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close preview">
+      ✕
+    </button>
+    <img id="lightbox-img" src="" alt="" />
+    <p id="lightbox-caption"></p>
+  </dialog>
+
+
+</Layout>
+
+<script>
+  const dialog = document.getElementById('gallery-lightbox') as HTMLDialogElement | null;
+  const dialogImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+  const dialogCap = document.getElementById('lightbox-caption');
+  const closeBtn = document.getElementById('lightbox-close');
+  const cards = document.querySelectorAll<HTMLButtonElement>('[data-gallery-grid] .gallery-card');
+
+  cards.forEach((card) => {
+    card.addEventListener('click', () => {
+      const src = card.dataset.src || '';
+      const alt = card.dataset.alt || '';
+      if (dialogImg) {
+        dialogImg.src = src;
+        dialogImg.alt = alt;
+      }
+      if (dialogCap) {
+        dialogCap.textContent = alt;
+      }
+      dialog?.showModal();
+    });
+  });
+
+  closeBtn?.addEventListener('click', () => dialog?.close());
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: clamp(500px, 76vh, 700px);
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    background-color: #161020;
+    color: #ffffff;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 0;
+  }
+
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(22, 14, 34, 0.74) 0%,
+      rgba(22, 14, 34, 0.36) 45%,
+      rgba(22, 14, 34, 0.72) 100%
+    );
+    z-index: 1;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block: 2.75rem 0;
+    width: 100%;
+  }
+
+  .hero-display {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: clamp(2.4rem, 8.2vw, 6.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    text-align: center;
+    text-transform: uppercase;
+    margin-top: 0.75rem;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 20%, rgba(255, 255, 255, 0.42) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    user-select: none;
+  }
+
+  .hero-aside {
+    align-self: center;
+    text-align: center;
+    margin-block: auto;
+    padding-top: 2rem;
+  }
+
+  .hero-kicker {
+    font-family: var(--font-sans);
+    font-size: clamp(0.95rem, 1.5vw, 1.2rem);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.94);
+    margin: 0;
+  }
+
+  .hero-line {
+    display: inline-block;
+    width: 4.5rem;
+    height: 1.5px;
+    background-color: #c5a8eb;
+    margin-top: 0.65rem;
+  }
+
+  .hero-desc {
+    margin: 1rem auto 0;
+    max-width: 54ch;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.86);
+  }
+
+  .hero-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+    padding-top: 2rem;
+  }
+
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.8rem 1.75rem;
+    border-radius: 999px;
+    background-color: var(--accent);
+    color: #ffffff;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    box-shadow: 0 10px 28px rgba(107, 63, 160, 0.38);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .hero-pill:hover {
+    background-color: var(--accent-hover);
+    transform: translateY(-1px);
+  }
+
+  .scroll-stem {
+    width: 1px;
+    height: 2.25rem;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+  }
+
+  .upcoming-band {
+    background-color: var(--bg-surface);
+  }
+
+  .project-band {
+    background-color: var(--bg-page);
+  }
+
+  .project-band.alt {
+    background-color: var(--bg-surface);
+  }
+
+  .project-header {
+    margin-bottom: 2rem;
+  }
+
+  .project-badge {
+    display: inline-block;
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    background-color: var(--accent);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .project-num {
+    display: inline-block;
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+    margin-bottom: 0.4rem;
+  }
+
+  .project-header .section-heading {
+    text-transform: capitalize;
+    margin-bottom: 0;
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.35rem;
+  }
+
+  .gallery-card {
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    background-color: var(--bg-card);
+    cursor: pointer;
+    display: block;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .gallery-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .gallery-card img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+
+  .gallery-card:hover img {
+    transform: scale(1.03);
+  }
+
+  .lightbox {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem;
+    max-width: min(92vw, 920px);
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+  }
+
+  .lightbox::backdrop {
+    background: rgba(22, 14, 34, 0.75);
+    backdrop-filter: blur(4px);
+  }
+
+  .lightbox img {
+    max-height: 75vh;
+    width: auto;
+    margin-inline: auto;
+    border-radius: 8px;
+  }
+
+  .lightbox p {
+    text-align: center;
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .lightbox-close {
+    display: block;
+    margin-left: auto;
+    margin-bottom: 0.5rem;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  @media (min-width: 640px) {
+    .gallery-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .gallery-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

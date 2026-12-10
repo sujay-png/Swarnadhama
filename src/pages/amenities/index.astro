@@ -1,0 +1,20 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AmenitiesHero from '../../components/amenities/Hero.astro';
+import FeaturedCards from '../../components/amenities/FeaturedCards.astro';
+import WellnessShowcase from '../../components/home/WellnessShowcase.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import { getWpAmenitiesData } from '../../lib/wordpress';
+
+const wpAmenities = await getWpAmenitiesData(723);
+---
+
+<Layout
+  title="Amenities & Care — Swarna Dhama"
+  description="Explore all amenities at Swarna Dhama, Kesargadde, Moodabidre: Yoga & Dhyana Mandira, doctor visits, daily care attenders, electric buggies, dining hall, 24x7 security, and weekly city tours."
+>
+  <AmenitiesHero />
+  <FeaturedCards sections={wpAmenities.sections} />
+  <WellnessShowcase />
+  <CtaBanner />
+</Layout>

@@ -1,0 +1,263 @@
+---
+import type { WpAmenityCard } from '../../lib/wordpress';
+
+interface Props {
+  heading?: string;
+  lead?: string;
+  cards: WpAmenityCard[];
+}
+
+const {
+  heading = 'Community living at its finest',
+  lead = '',
+  cards = [],
+} = Astro.props;
+---
+
+<section class="section section-bordered living-section">
+  <div class="container">
+    <div class="living-top">
+      <div class="living-header">
+        <span class="eyebrow">Community Living</span>
+        <h2 class="section-heading">{heading}</h2>
+        {lead && <p class="section-lead">{lead}</p>}
+      </div>
+
+      <div class="carousel-controls" aria-label="Carousel controls">
+        <button type="button" class="carousel-btn" id="pillars-prev" aria-label="Previous slide">
+          ←
+        </button>
+        <button type="button" class="carousel-btn" id="pillars-next" aria-label="Next slide">
+          →
+        </button>
+      </div>
+    </div>
+
+    <div class="carousel-track" id="pillars-track" role="region" aria-label="Community highlights">
+      {
+        cards.map((item, idx) => (
+          <article class="living-card">
+            <div class="card-media">
+              <img
+                src={item.imageUrl}
+                alt={item.alt}
+                loading="lazy"
+                decoding="async"
+                class="card-img"
+              />
+            </div>
+            <div class="card-body">
+              <span class="living-number">0{idx + 1}</span>
+              <h3 class="living-title">{item.title}</h3>
+              {item.description && <p class="living-desc">{item.description}</p>}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="carousel-dots" id="pillars-dots" aria-label="Slide indicators">
+      {
+        cards.map((_, index) => (
+          <button
+            type="button"
+            class:list={['dot', { active: index === 0 }]}
+            data-index={index}
+            aria-label={`Go to slide ${index + 1}`}
+          />
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  const track = document.getElementById('pillars-track');
+  const prevBtn = document.getElementById('pillars-prev');
+  const nextBtn = document.getElementById('pillars-next');
+  const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('#pillars-dots .dot'));
+
+  if (track) {
+    const getStep = () => {
+      const card = track.querySelector<HTMLElement>('.living-card');
+      if (!card) return 320;
+      const style = window.getComputedStyle(track);
+      const gap = parseFloat(style.columnGap || style.gap || '20') || 20;
+      return card.offsetWidth + gap;
+    };
+
+    const updateDots = () => {
+      const step = getStep();
+      const idx = Math.round(track.scrollLeft / step);
+      dots.forEach((dot, i) => dot.classList.toggle('active', i === idx));
+    };
+
+    prevBtn?.addEventListener('click', () => {
+      track.scrollBy({ left: -getStep(), behavior: 'smooth' });
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      track.scrollBy({ left: getStep(), behavior: 'smooth' });
+    });
+
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        const index = Number(dot.dataset.index || 0);
+        track.scrollTo({ left: index * getStep(), behavior: 'smooth' });
+      });
+    });
+
+    track.addEventListener('scroll', updateDots, { passive: true });
+  }
+</script>
+
+<style>
+  .living-section {
+    background-color: var(--bg-surface);
+  }
+
+  .living-top {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .carousel-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .carousel-btn {
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 1.05rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .carousel-btn:hover {
+    border-color: var(--accent);
+    background-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .carousel-track {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding-bottom: 0.25rem;
+  }
+
+  .carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .living-card {
+    flex: 0 0 85%;
+    scroll-snap-align: start;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.2s ease;
+  }
+
+  .living-card:hover {
+    border-color: var(--accent);
+  }
+
+  .card-media {
+    border-bottom: 1px solid var(--border);
+    background-color: var(--bg-page);
+    overflow: hidden;
+  }
+
+  .card-img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .card-body {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .living-number {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+
+  .living-title {
+    font-size: 1.3rem;
+    line-height: 1.25;
+  }
+
+  .living-desc {
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .carousel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-top: 1.75rem;
+  }
+
+  .dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    padding: 0;
+    border-radius: 999px;
+    border: none;
+    background-color: var(--border-strong);
+    cursor: pointer;
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+
+  .dot.active {
+    width: 1.35rem;
+    background-color: var(--accent);
+  }
+
+  @media (min-width: 640px) {
+    .living-card {
+      flex: 0 0 calc((100% - 1.25rem) / 2);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .living-top {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .living-card {
+      flex: 0 0 calc((100% - 3.75rem) / 4);
+    }
+  }
+</style>

@@ -1,0 +1,146 @@
+---
+import { getWpHomeData } from '../../lib/wordpress';
+
+interface Props {
+  quote?: string;
+  title?: string;
+  description?: string;
+  imageUrl?: string;
+}
+
+const fallback = Astro.props.title ? null : await getWpHomeData(10);
+const quote = Astro.props.quote ?? fallback?.wellnessQuote ?? '';
+const title = Astro.props.title ?? fallback?.wellnessTitle ?? 'Yoga and Dhyana Mandira';
+const description = Astro.props.description ?? fallback?.wellnessDesc ?? '';
+const imageUrl =
+  Astro.props.imageUrl ??
+  fallback?.wellnessImageUrl ??
+  'https://swarnadhama.com/wp-content/uploads/2026/11/Yoga-Dhyana-Mandira.webp';
+---
+
+<section class="section section-bordered wellness-wrapper">
+  <div class="container">
+    {
+      quote && (
+        <div class="quote-banner">
+          <p>{quote}</p>
+        </div>
+      )
+    }
+
+    <div class="mandira-card">
+      <div class="mandira-media">
+        <img
+          src={imageUrl}
+          alt={title}
+          loading="lazy"
+          decoding="async"
+          class="mandira-img"
+        />
+      </div>
+
+      <div class="mandira-copy">
+        <span class="eyebrow mandira-eyebrow">Wellness &amp; Mindfulness</span>
+        <h2 class="section-heading mandira-title">{title}</h2>
+        <div class="mandira-rule" aria-hidden="true"></div>
+        <p class="mandira-desc">{description}</p>
+        <a href="/amenities" class="mandira-link">Explore wellness &amp; care →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .wellness-wrapper {
+    background-color: var(--bg-page);
+  }
+
+  .quote-banner {
+    background-color: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.75rem 2rem;
+    margin-bottom: 2.25rem;
+    text-align: center;
+  }
+
+  .quote-banner p {
+    color: var(--text-primary);
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 78ch;
+    margin-inline: auto;
+  }
+
+  .mandira-card {
+    background-color: #3f2163;
+    border-radius: var(--radius-md);
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .mandira-media {
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .mandira-img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .mandira-eyebrow {
+    color: #d9c6f2;
+  }
+
+  .mandira-title {
+    color: #ffffff;
+    margin-bottom: 0;
+  }
+
+  .mandira-rule {
+    width: 3rem;
+    height: 2px;
+    background-color: #c5a8eb;
+    margin-block: 1rem 1.35rem;
+  }
+
+  .mandira-desc {
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 1rem;
+    line-height: 1.75;
+    max-width: 44ch;
+    margin-bottom: 1.5rem;
+  }
+
+  .mandira-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+    padding-bottom: 0.15rem;
+    transition: border-color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .mandira-link:hover {
+    border-color: #ffffff;
+    opacity: 0.9;
+  }
+
+  @media (min-width: 900px) {
+    .mandira-card {
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 3.5rem;
+      padding: 3rem;
+    }
+  }
+</style>

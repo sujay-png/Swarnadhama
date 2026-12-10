@@ -1,0 +1,289 @@
+---
+import type { WpAmenitySection } from '../../lib/wordpress';
+
+interface Props {
+  sections: WpAmenitySection[];
+}
+
+const { sections } = Astro.props;
+---
+
+<section class="section section-bordered featured-cards-section" id="amenities-tabs">
+  <div class="container">
+    <div class="cards-header">
+      <div>
+        <span class="eyebrow">Explore by Category</span>
+        <h2 class="section-heading">Homes, care &amp; community amenities</h2>
+      </div>
+
+      <div class="tab-bar" role="tablist" aria-label="Amenity categories">
+        {
+          sections.map((tab, idx) => (
+            <button
+              type="button"
+              role="tab"
+              class:list={['tab-btn', { active: idx === 0 }]}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-controls={`panel-${tab.id}`}
+              data-tab={tab.id}
+            >
+              {tab.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    {
+      sections.map((tab, idx) => (
+        <div
+          id={`panel-${tab.id}`}
+          role="tabpanel"
+          class:list={['cards-grid', { active: idx === 0 }]}
+          hidden={idx !== 0}
+        >
+          {tab.cards.map((card, cardIdx) => (
+            <article class="event-card">
+              <div class="card-media">
+                <img
+                  src={card.imageUrl}
+                  alt={card.alt}
+                  loading="lazy"
+                  decoding="async"
+                  class="card-img"
+                />
+                <div class="corner-badge" aria-hidden="true">
+                  <span class="badge-top">ITEM</span>
+                  <span class="badge-bottom">0{cardIdx + 1}</span>
+                </div>
+              </div>
+
+              <div class="card-body">
+                <span class="card-tag">{tab.label}</span>
+                <h3 class="card-title">{card.title}</h3>
+                {card.description && <p class="card-desc">{card.description}</p>}
+
+                
+              </div>
+            </article>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const section = document.getElementById('amenities-tabs');
+  const tabButtons = section?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+  const panels = section?.querySelectorAll<HTMLElement>('[role="tabpanel"]');
+
+  tabButtons?.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = `panel-${btn.dataset.tab}`;
+
+      tabButtons.forEach((b) => {
+        const isCurrent = b === btn;
+        b.classList.toggle('active', isCurrent);
+        b.setAttribute('aria-selected', String(isCurrent));
+      });
+
+      panels?.forEach((panel) => {
+        const show = panel.id === targetId;
+        panel.hidden = !show;
+        panel.classList.toggle('active', show);
+      });
+    });
+  });
+</script>
+
+<style>
+  .featured-cards-section {
+    background-color: var(--bg-page);
+  }
+
+  .cards-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .tab-btn {
+    padding: 0.55rem 1.15rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .tab-btn.active {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .cards-grid[hidden] {
+    display: none;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .event-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .event-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .card-media {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--bg-surface);
+  }
+
+  .card-img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+  }
+
+  .corner-badge {
+    position: absolute;
+    top: 0.85rem;
+    left: 0.85rem;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    flex-direction: column;
+    min-width: 2.9rem;
+    text-align: center;
+    box-shadow: 0 4px 14px rgba(18, 12, 28, 0.2);
+  }
+
+  .badge-top {
+    background-color: var(--text-primary);
+    color: #ffffff;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 0.18rem 0.45rem;
+  }
+
+  .badge-bottom {
+    background-color: #ffffff;
+    color: var(--text-primary);
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.22rem 0.45rem;
+    line-height: 1.15;
+  }
+
+  .card-body {
+    padding: 1.45rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .card-tag {
+    align-self: flex-start;
+    padding: 0.24rem 0.72rem;
+    border-radius: 999px;
+    background-color: var(--text-primary);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 500;
+    margin-bottom: 0.85rem;
+  }
+
+  .card-title {
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 0.55rem;
+  }
+
+  .card-desc {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    margin-bottom: 1.25rem;
+  }
+
+  .card-footer {
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .footer-note {
+    font-size: 0.825rem;
+    color: var(--text-muted);
+  }
+
+  .footer-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    background-color: var(--accent);
+    color: #ffffff;
+    font-size: 0.825rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+  }
+
+  .footer-btn:hover {
+    background-color: var(--accent-hover);
+  }
+
+  @media (min-width: 720px) {
+    .cards-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1040px) {
+    .cards-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,78 @@
+---
+import { LOCATION_METRICS, SITE } from '../../data/site';
+import type { WpHomeLocationMetric } from '../../lib/wordpress';
+
+interface Props {
+  metrics?: WpHomeLocationMetric[];
+}
+
+const metrics = Astro.props.metrics && Astro.props.metrics.length > 0 ? Astro.props.metrics : LOCATION_METRICS;
+---
+
+<section class="section section-bordered">
+  <div class="container">
+    <div class="location-header">
+      <span class="eyebrow">Location</span>
+      <h2 class="section-heading">Nestled in Kesargadde, Moodabidre</h2>
+      <p class="section-lead">
+        {SITE.siteLocation}. Quietly tucked away from city noise while staying comfortably close
+        to Moodabidre, Karkala, and Mangaluru.
+      </p>
+    </div>
+
+    <div class="metrics-grid">
+      {
+        metrics.map((metric) => (
+          <div class="metric-card">
+            <span class="metric-value">{metric.distance}</span>
+            <h3 class="metric-place">{metric.place}</h3>
+            <p class="metric-note">{metric.note}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .location-header {
+    margin-bottom: 2.75rem;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+
+  .metric-card {
+    padding: 1.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-card);
+  }
+
+  .metric-value {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 2.1rem;
+    color: var(--accent);
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+
+  .metric-place {
+    font-size: 1.2rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .metric-note {
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 768px) {
+    .metrics-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+</style>

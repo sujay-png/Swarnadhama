@@ -1,0 +1,286 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AboutHero from '../../components/About/Hero.astro';
+import LocationSection from '../../components/home/LocationSection.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import { getWpAboutData } from '../../lib/wordpress';
+
+const about = await getWpAboutData(1118);
+---
+
+<Layout
+  title="About Us — Swarna Dhama"
+  description="Gruhalakshmi Housing Solutions Private Limited — promoting and developing quality residential plots, villas, and senior living communities in and around Mangaluru."
+>
+  <AboutHero />
+
+  <section class="section about-intro">
+    <div class="container split-grid">
+      <div class="split-copy">
+        <span class="eyebrow">Who We Are</span>
+        <h2 class="section-heading">{about.aboutTitle}</h2>
+        <div class="accent-rule" aria-hidden="true"></div>
+        <p class="prose-text">{about.aboutText}</p>
+      </div>
+      {
+        about.aboutImageUrl && (
+          <div class="split-media">
+            <img src={about.aboutImageUrl} alt="Swarna Dhama senior living community" loading="lazy" />
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    about.leaderName && (
+      <section class="section section-bordered leader-section">
+        <div class="container split-grid reversed">
+          {about.leaderImageUrl && (
+            <div class="split-media">
+              <img src={about.leaderImageUrl} alt={about.leaderName} loading="lazy" />
+            </div>
+          )}
+          <div class="split-copy">
+            <span class="eyebrow">Leadership</span>
+            <h2 class="section-heading">{about.leaderName}</h2>
+            {about.leaderCredential && <span class="cred-pill">{about.leaderCredential}</span>}
+            <div class="accent-rule" aria-hidden="true"></div>
+            <p class="prose-text">{about.leaderBio}</p>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    about.missionVision.length > 0 && (
+      <section class="section section-bordered mv-section">
+        <div class="container">
+          <div class="section-top">
+            <span class="eyebrow">Purpose &amp; Direction</span>
+            <h2 class="section-heading">Our mission &amp; vision</h2>
+          </div>
+
+          <div class="mv-grid">
+            {about.missionVision.map((item) => (
+              <article class="mv-card">
+                {item.imageUrl && (
+                  <div class="mv-media">
+                    <img src={item.imageUrl} alt={item.alt || item.title} loading="lazy" />
+                  </div>
+                )}
+                <div class="mv-body">
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    about.achievements.length > 0 && (
+      <section class="section section-bordered achievements-section">
+        <div class="container">
+          <div class="section-top">
+            <span class="eyebrow">Track Record</span>
+            <h2 class="section-heading">Our achievements</h2>
+          </div>
+
+          <div class="ach-grid">
+            {about.achievements.map((item, idx) => (
+              <article class="ach-card">
+                <span class="ach-num">0{idx + 1}</span>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+</Layout>
+
+<style>
+  .about-intro {
+    background-color: var(--bg-page);
+  }
+
+  .leader-section {
+    background-color: var(--bg-surface);
+  }
+
+  .mv-section {
+    background-color: var(--bg-page);
+  }
+
+  .achievements-section {
+    background-color: var(--bg-surface);
+  }
+
+  .split-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .split-media {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background-color: var(--bg-surface);
+  }
+
+  .split-media img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 11;
+    object-fit: cover;
+    display: block;
+  }
+
+  .accent-rule {
+    width: 3rem;
+    height: 2px;
+    background-color: var(--accent);
+    margin-block: 1rem 1.35rem;
+  }
+
+  .prose-text {
+    font-size: 1rem;
+    line-height: 1.75;
+    max-width: 56ch;
+  }
+
+  .cred-pill {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-top: 0.45rem;
+  }
+
+  .section-top {
+    margin-bottom: 2.25rem;
+  }
+
+  .mv-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .mv-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mv-media {
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .mv-media img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+  }
+
+  .mv-body {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .mv-body h3 {
+    font-size: 1.45rem;
+  }
+
+  .mv-body p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .ach-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .ach-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    transition: border-color 0.2s ease;
+  }
+
+  .ach-card:hover {
+    border-color: var(--accent);
+  }
+
+  .ach-num {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+
+  .ach-card h3 {
+    font-size: 1.3rem;
+  }
+
+  .ach-card p {
+    font-size: 0.925rem;
+    line-height: 1.65;
+  }
+
+  @media (min-width: 768px) {
+    .mv-grid,
+    .ach-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .split-grid {
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 4rem;
+    }
+
+    .split-grid.reversed .split-media {
+      order: 1;
+    }
+
+    .split-grid.reversed .split-copy {
+      order: 2;
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .ach-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+</style>

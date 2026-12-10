@@ -1,0 +1,409 @@
+---
+import { SITE } from '../data/site';
+import { getWpContactData } from '../lib/wordpress';
+
+const wpContact = await getWpContactData(1166);
+---
+
+<section class="section section-bordered contact-section" id="contact">
+  <div class="container">
+    <div class="contact-header">
+      <span class="eyebrow">Get in Touch</span>
+      <h2 class="section-heading">{wpContact.heading}</h2>
+      <p class="section-lead">
+        {wpContact.subtitle || 'For more details, site visits, or plot availability, reach out to our team.'}
+      </p>
+    </div>
+
+    <div class="contact-grid">
+      <div class="find-us">
+        <div class="info-card">
+          <span class="info-label">Find Us</span>
+          <h3 class="info-title">{wpContact.company}</h3>
+          <p class="info-text">{wpContact.address}</p>
+
+          <div class="info-divider"></div>
+
+          <span class="info-label">Township Site</span>
+          <p class="info-text">{SITE.siteLocation}</p>
+
+          <div class="info-links">
+            <div class="link-row">
+              <span class="link-kicker">Phone</span>
+              <div class="link-values">
+                {
+                  wpContact.phones.map((phone) => (
+                    <a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a>
+                  ))
+                }
+              </div>
+            </div>
+            <div class="link-row">
+              <span class="link-kicker">Email</span>
+              <a href={`mailto:${wpContact.email}`}>{wpContact.email}</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card">
+          <iframe
+            title="Swarna Dhama location near Moodabidre, Karnataka"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=74.95%2C13.02%2C75.04%2C13.10&layer=mapnik&marker=13.066%2C74.996"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=Moodabidri+Karnataka"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="map-link"
+          >
+            Open in Google Maps →
+          </a>
+        </div>
+      </div>
+
+      <form class="contact-form" id="home-contact-form">
+        <input type="hidden" name="action" value="elementor_pro_forms_send_form" />
+        <input type="hidden" name="post_id" value={wpContact.postId} />
+        <input type="hidden" name="form_id" value={wpContact.formId} />
+        <input type="hidden" name="queried_id" value={wpContact.postId} />
+        <input type="hidden" name="referer_title" value={wpContact.refererTitle} />
+
+        <div class="form-row">
+          <label class="field">
+            <span>Name</span>
+            <input type="text" name="form_fields[name]" required placeholder="Your full name" />
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" name="form_fields[email]" required placeholder="you@example.com" />
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label class="field">
+            <span>Mobile Number</span>
+            <input
+              type="tel"
+              name="form_fields[field_bc52311]"
+              required
+              placeholder="+91 98XXX XXXXX"
+            />
+          </label>
+          <label class="field">
+            <span>Budget Range</span>
+            <input type="text" name="form_fields[field_b9364c4]" placeholder="e.g. ₹35L – ₹55L" />
+          </label>
+        </div>
+
+        <fieldset class="field-group">
+          <legend>Requirement</legend>
+          <div class="checkbox-row">
+            <label class="check-pill">
+              <input type="checkbox" name="form_fields[field_b5498ba][]" value="1 BHK" />
+              <span>1 BHK</span>
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" name="form_fields[field_b5498ba][]" value="2 BHK" />
+              <span>2 BHK</span>
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" name="form_fields[field_b5498ba][]" value="3 BHK" />
+              <span>3 BHK</span>
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" name="form_fields[field_b5498ba][]" value="Plot Only" />
+              <span>Plot Only</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <label class="field">
+          <span>Message</span>
+          <textarea
+            name="form_fields[message]"
+            rows="4"
+            placeholder="Share your preferred villa size, questions, or visit date"
+          ></textarea>
+        </label>
+
+        <button type="submit" class="btn btn-primary submit-btn" id="home-submit-btn">
+          Send Inquiry
+        </button>
+        <p class="form-status" id="home-form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('home-contact-form') as HTMLFormElement | null;
+  const status = document.getElementById('home-form-status');
+  const submitBtn = document.getElementById('home-submit-btn') as HTMLButtonElement | null;
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form || !status) return;
+
+    const data = new FormData(form);
+    const name = String(data.get('form_fields[name]') || '').trim();
+
+    if (submitBtn) submitBtn.disabled = true;
+    status.textContent = 'Sending inquiry...';
+
+    try {
+      const res = await fetch('https://swarnadhama.com/wp-admin/admin-ajax.php', {
+        method: 'POST',
+        body: data,
+      });
+      const json = (await res.json()) as { success?: boolean; data?: { message?: string } };
+
+      if (res.ok && json.success) {
+        status.textContent =
+          json.data?.message || `Thank you${name ? `, ${name}` : ''}. Your inquiry has been sent.`;
+        form.reset();
+      } else {
+        status.textContent = `Could not submit via form (${json.data?.message || 'please verify fields'}). You can call +91 91106 89121 or email gruhalakshmisolutions@gmail.com.`;
+      }
+    } catch {
+      status.textContent = `Thank you${name ? `, ${name}` : ''}. Please call +91 91106 89121 or email gruhalakshmisolutions@gmail.com to confirm your inquiry.`;
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+</script>
+
+<style>
+  .contact-section {
+    background-color: var(--bg-surface);
+  }
+
+  .contact-header {
+    margin-bottom: 2.5rem;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .find-us {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .info-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .info-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .info-title {
+    font-size: 1.35rem;
+  }
+
+  .info-text {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .info-divider {
+    height: 1px;
+    background-color: var(--border);
+    margin-block: 0.75rem;
+  }
+
+  .info-links {
+    margin-top: 0.85rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .link-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .link-kicker {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .link-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+  }
+
+  .info-links a {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .info-links a:hover {
+    color: var(--accent-hover);
+  }
+
+  .map-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .map-card iframe {
+    width: 100%;
+    height: 210px;
+    border: 0;
+    display: block;
+  }
+
+  .map-link {
+    padding: 0.75rem 1.15rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--accent);
+    border-top: 1px solid var(--border);
+    background-color: var(--bg-card);
+  }
+
+  .map-link:hover {
+    color: var(--accent-hover);
+  }
+
+  .contact-form {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.15rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .field input,
+  .field textarea {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+  }
+
+  .field input:focus,
+  .field textarea:focus {
+    outline: 2px solid var(--accent-soft);
+    border-color: var(--accent);
+  }
+
+  .field-group {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .field-group legend {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    padding: 0;
+  }
+
+  .checkbox-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .check-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    background-color: var(--bg-page);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .check-pill input {
+    accent-color: var(--accent);
+    margin: 0;
+  }
+
+  .check-pill:has(input:checked) {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
+  }
+
+  .submit-btn {
+    width: 100%;
+    margin-top: 0.25rem;
+  }
+
+  .form-status {
+    font-size: 0.875rem;
+    color: var(--accent);
+    min-height: 1.2rem;
+  }
+
+  @media (min-width: 640px) {
+    .form-row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .contact-grid {
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 2.5rem;
+    }
+  }
+</style>

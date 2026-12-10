@@ -1,0 +1,136 @@
+---
+import { Image } from 'astro:assets';
+import logoImg from '../../assets/gruhalakshmi_logo.webp';
+import { SITE } from '../../data/site';
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  paragraphs: string[];
+  imageUrl: string;
+}
+
+const {
+  title = 'Welcome to Swarna Dhama',
+  subtitle = 'A Vibrant Senior Living Community',
+  paragraphs = [],
+  imageUrl,
+} = Astro.props;
+---
+
+<section class="section section-bordered welcome-section">
+  <div class="container welcome-grid">
+    <div class="welcome-media">
+      <div class="media-frame">
+        <img src={imageUrl} alt={title} loading="lazy" decoding="async" class="welcome-img" />
+      </div>
+    </div>
+
+    <div class="welcome-content">
+      <span class="eyebrow">{subtitle}</span>
+      <h2 class="section-heading">{title}</h2>
+      <div class="accent-rule" aria-hidden="true"></div>
+
+      <div class="welcome-prose">
+        {paragraphs.map((text) => <p>{text}</p>)}
+      </div>
+
+      <div class="presenter">
+        <span class="presenter-label">Presented by</span>
+        <div class="presenter-brand">
+          <Image src={logoImg} alt={SITE.developer} height={38} class="presenter-logo" />
+          <span class="presenter-name">{SITE.developer}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .welcome-section {
+    background-color: var(--bg-page);
+  }
+
+  .welcome-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .media-frame {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background-color: var(--bg-surface);
+  }
+
+  .welcome-img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 4.2;
+    object-fit: cover;
+    display: block;
+  }
+
+  .accent-rule {
+    width: 3rem;
+    height: 2px;
+    background-color: var(--accent);
+    margin-block: 1rem 1.5rem;
+  }
+
+  .welcome-prose {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    max-width: 54ch;
+  }
+
+  .welcome-prose p {
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  .presenter {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .presenter-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+  }
+
+  .presenter-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .presenter-logo {
+    height: 2.25rem;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .presenter-name {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  @media (min-width: 900px) {
+    .welcome-grid {
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 4rem;
+    }
+  }
+</style>
