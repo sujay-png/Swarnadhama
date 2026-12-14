@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import CtaBanner from '../../components/CtaBanner.astro';
+import blogHeaderImg from '../../assets/retirement-homes-mangalore.webp';
 import { getWpPosts } from '../../lib/wordpress';
 
 const posts = await getWpPosts(20);
@@ -15,6 +16,8 @@ const posts = await getWpPosts(20);
     eyebrow="Journal & Guides"
     title="Insights on senior living & wellness"
     description="Helpful guides on choosing a retirement community, health and wellness amenities, and peaceful living in coastal Karnataka."
+    image={blogHeaderImg}
+    imageAlt="Retirement homes and senior living community at Swarna Dhama, Mangaluru"
   />
 
   <section class="section blog-section">

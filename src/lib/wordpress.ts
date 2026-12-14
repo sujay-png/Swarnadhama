@@ -355,6 +355,15 @@ export async function getWpAboutData(pageId = 1118): Promise<WpAboutData> {
   };
 }
 
+const WP_IMAGE_OVERRIDES: Record<string, string> = {
+  'https://swarnadhama.com/wp-content/uploads/2026/10/Retirement-villages.webp':
+    '/images/retirement-villages.jpg',
+  'https://swarnadhama.com/wp-content/uploads/2026/10/Community.webp':
+    '/images/community.jpg',
+  'https://swarnadhama.com/wp-content/uploads/2026/10/Retirement-community.webp':
+    '/images/retirement-community.webp',
+};
+
 function extractCleanImages(chunk: string): WpGalleryImage[] {
   const urlRegex = /https:\/\/swarnadhama\.com\/wp-content\/uploads\/[^"'&\s\\<>]+?\.(?:webp|jpe?g|png)/gi;
   const matches = chunk.match(urlRegex) || [];
@@ -374,7 +383,7 @@ function extractCleanImages(chunk: string): WpGalleryImage[] {
       .trim();
 
     images.push({
-      url: rawUrl,
+      url: WP_IMAGE_OVERRIDES[rawUrl] ?? rawUrl,
       alt: alt || 'Swarna Dhama Gallery',
     });
   }

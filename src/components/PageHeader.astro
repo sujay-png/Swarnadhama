@@ -1,15 +1,35 @@
 ---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
 interface Props {
   eyebrow: string;
   title: string;
   description: string;
+  image?: ImageMetadata;
+  imageAlt?: string;
 }
 
-const { eyebrow, title, description } = Astro.props;
+const { eyebrow, title, description, image, imageAlt = title } = Astro.props;
 ---
 
-<section class="page-header">
-  <div class="container">
+<section class:list={['page-header', { 'has-image': Boolean(image) }]}>
+  {
+    image && (
+      <>
+        <Image
+          src={image}
+          alt={imageAlt}
+          width={1920}
+          height={1080}
+          loading="eager"
+          class="page-header-bg"
+        />
+        <div class="page-header-scrim" aria-hidden="true" />
+      </>
+    )
+  }
+  <div class="container page-header-inner">
     <span class="eyebrow">{eyebrow}</span>
     <h1 class="page-title">{title}</h1>
     <p class="page-description">{description}</p>
@@ -18,9 +38,56 @@ const { eyebrow, title, description } = Astro.props;
 
 <style>
   .page-header {
+    position: relative;
+    overflow: hidden;
     padding-block: 3.5rem 2.75rem;
     border-bottom: 1px solid var(--border);
     background-color: var(--bg-surface);
+  }
+
+  .page-header.has-image {
+    padding-block: clamp(4.5rem, 10vw, 7rem) clamp(3.5rem, 8vw, 5.5rem);
+    background-color: #161020;
+    color: #ffffff;
+  }
+
+  .page-header-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 0;
+  }
+
+  .page-header-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(22, 14, 34, 0.84) 0%,
+      rgba(22, 14, 34, 0.62) 55%,
+      rgba(22, 14, 34, 0.36) 100%
+    );
+    z-index: 1;
+  }
+
+  .page-header-inner {
+    position: relative;
+    z-index: 2;
+  }
+
+  .page-header.has-image .eyebrow {
+    color: #c5a8eb;
+  }
+
+  .page-header.has-image .page-title {
+    color: #ffffff;
+  }
+
+  .page-header.has-image .page-description {
+    color: rgba(255, 255, 255, 0.88);
   }
 
   .page-title {
