@@ -37,10 +37,10 @@ export const SITE = {
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', href: '/' },
   { label: 'Amenities', href: '/amenities' },
-  { label: 'FAQs', href: '/faq' },
-  { label: 'About Us', href: '/about' },
-  { label: 'Contact Us', href: '/contact' },
-  { label: 'Gallery', href: '/gallery' },
+  { label: 'FAQs', href: '/senior-living-faqs' },
+  { label: 'About Us', href: '/housing-about-us' },
+  { label: 'Contact Us', href: '/contact-us' },
+  { label: 'Gallery', href: '/construction-gallery' },
   { label: 'Blog', href: '/blog' },
 ];
 
