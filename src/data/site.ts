@@ -39,7 +39,6 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Amenities', href: '/amenities' },
   { label: 'FAQs', href: '/senior-living-faqs' },
   { label: 'About Us', href: '/housing-about-us' },
-  { label: 'Contact Us', href: '/contact-us' },
   { label: 'Gallery', href: '/construction-gallery' },
   { label: 'Blog', href: '/blog' },
 ];
